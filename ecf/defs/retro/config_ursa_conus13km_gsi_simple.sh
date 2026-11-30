@@ -201,7 +201,19 @@ RUN_SUBHOURLY_POST=${RUN_SUBHOURLY_POST:-FALSE}
 # Archive completed deterministic cycles separately for each experiment.
 DO_ARCHIVE_RETRO=${DO_ARCHIVE_RETRO:-TRUE}
 # HPSS may require the RDHPCS account spelling rather than the WCOSS2 username.
-RDHPCS_USER=${RDHPCS_USER:-Donald.E.Lippi}
+# Use the HPSS identity unless the archive username is explicitly provided.
+if [ -z "${RDHPCS_USER:-}" ]; then
+  if ! hsi_output=$(hsi "whoami" 2>&1); then
+    echo "Unable to determine the HPSS username; set RDHPCS_USER." >&2
+    exit 1
+  fi
+  RDHPCS_USER=$(printf '%s\n' "${hsi_output}" | awk 'NF {line=$0} END {print line}')
+  if [[ ! ${RDHPCS_USER} =~ ^[a-zA-Z0-9._-]+$ ]]; then
+    echo "Invalid HPSS username; set RDHPCS_USER explicitly." >&2
+    exit 1
+  fi
+  unset hsi_output
+fi
 ARCHIVE_ROOT=${ARCHIVE_ROOT:-/NCEPDEV/emc-meso/5year/${RDHPCS_USER}/RRFSv1/May2024_retro/v1.2.0}
 ARCHIVEDIR=${ARCHIVEDIR:-${ARCHIVE_ROOT}/${EXPT_ID}}
 
