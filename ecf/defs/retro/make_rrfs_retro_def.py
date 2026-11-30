@@ -49,6 +49,14 @@ def check_settings(cfg):
     for name in (cfg["RRFS_SUITE"], cfg["PRODCLONE_SUITE"]):
         if not re.fullmatch(r"[A-Za-z0-9_]+", name):
             sys.exit(f"ERROR: ecFlow suite names may contain only letters, numbers, and underscores: {name}")
+    # A partial final day and analysis-only endpoint require individually released chain cycles.
+    if not re.fullmatch(r"[0-9]|[01][0-9]|2[0-3]", cfg.get("RETRO_END_HOUR", "23")):
+        sys.exit("ERROR: RETRO_END_HOUR must be an hour from 00 through 23.")
+    if cfg.get("STOP_AFTER_ANALYSIS", "FALSE") not in ("TRUE", "FALSE"):
+        sys.exit("ERROR: STOP_AFTER_ANALYSIS must be TRUE or FALSE.")
+    if (int(cfg.get("RETRO_END_HOUR", "23")) != 23 or cfg.is_true("STOP_AFTER_ANALYSIS")) \
+            and cfg["RETRO_LAYOUT"] != "chains":
+        sys.exit("ERROR: RETRO_END_HOUR and STOP_AFTER_ANALYSIS require the chains layout.")
     # Fire weather reads the long forecast's post for its initial and boundary conditions, so the
     # two settings cannot disagree. Say so here rather than let 464 fire weather tasks a day fail
     # on a natlev file the suite was told not to make.
@@ -139,7 +147,9 @@ def main():
             start=cfg["RETRO_START"],
             end=cfg["RETRO_END"],
             chains=cfg.get("DET_COLD_START_HRS", "03 15"),
-            dataroot=cfg["DEV_DATAROOT"]))
+            dataroot=cfg["DEV_DATAROOT"],
+            end_hour=int(cfg.get("RETRO_END_HOUR", "23")),
+            stop_after_analysis=cfg.is_true("STOP_AFTER_ANALYSIS")))
     print(f"Wrote {args.output_def} from {cfg['BASE_DEF']}")
     print(f"  PACKAGEHOME={packagehome}")
     print(f"  ECF_HOME={cfg['ECF_HOME']}  (create it before loading the suite)")

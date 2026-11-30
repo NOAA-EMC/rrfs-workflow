@@ -29,6 +29,11 @@ def set_suite_settings(d, cfg, packagehome):
         ("DEV_PTMP", cfg["DEV_PTMP"]),
         ("DEV_DATAROOT", cfg["DEV_DATAROOT"]),
         ("DEV_COMPATH", cfg.get("DEV_COMPATH", f"{c}/gfs:{c}/gefs:{c}/obsproc:{c}/nsst:{c}/nosofs:{c}/hrrr:{c}/rap")),
+    ]
+    # Only override the observation input version for retros that request it.
+    if cfg.get("RETRO_OBSPROC_VER"):
+        suite_vars.append(("RETRO_OBSPROC_VER", cfg.get("RETRO_OBSPROC_VER")))
+    suite_vars += [
         ("DCOMROOT", cfg.get("DCOMROOT", f"{rdr}/dcom")),
     ]
     if cfg.get("ARCHIVEDIR"):
