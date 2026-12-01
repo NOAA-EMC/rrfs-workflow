@@ -225,8 +225,8 @@ else
       done
       (
         cd soundings || exit 1
-        tar -czf "$soundings_${CDATE}.tar.gz" ./*."${CDATE}"
-        ${cpreq} "$soundings_${CDATE}.tar.gz" "${COMOUT}/fcst/${WGF}${MEMDIR}"
+        tar -czf "soundings_${CDATE}.tar.gz" ./*."${CDATE}"
+        ${cpreq} "soundings_${CDATE}.tar.gz" "${COMOUT}/fcst/${WGF}${MEMDIR}"
       )
     fi
   fi
