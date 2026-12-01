@@ -394,9 +394,11 @@ EOF
       # pyioda/pyiodaconv are built with RDASApp's python 3.11, not the job's python 3.12,
       # so run the converter in a subshell with RDASApp's own build environment.
       (
+        set +x
         module reset
         module use "${RDASAPP_DIR}/modulefiles"
         module load RDAS/wcoss2.intel
+        set -x
         export LD_LIBRARY_PATH="${RDASAPP_DIR}/build/lib64:${LD_LIBRARY_PATH}"
         python3 "${USHrrfs}"/MRMS2ioda.py -i ./Gridded_ref.nc -c "${YYYY}-${MM}-${DD}T${HH}:${bigmin}:00" -o ioda_mrms_refl.nc
       )
