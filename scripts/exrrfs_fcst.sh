@@ -223,10 +223,11 @@ else
         mkdir "soundings/${station}.${CDATE}"
         mv "${station}".*.snd "soundings/${station}.${CDATE}"
       done
-      cd soundings
-      tar -czf "${EXP_NAME}_soundings_${CDATE}.tar.gz" *."${CDATE}"
-      ${cpreq} "${EXP_NAME}_soundings_${CDATE}.tar.gz" "${COMOUT}/fcst/${WGF}${MEMDIR}"
-      cd ..
+      (
+        cd soundings || exit 1
+        tar -czf "$soundings_${CDATE}.tar.gz" ./*."${CDATE}"
+        ${cpreq} "$soundings_${CDATE}.tar.gz" "${COMOUT}/fcst/${WGF}${MEMDIR}"
+      )
     fi
   fi
   exit 0
