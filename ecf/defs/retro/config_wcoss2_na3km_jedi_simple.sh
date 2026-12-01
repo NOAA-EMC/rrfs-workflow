@@ -5,12 +5,12 @@
 # Link or copy this configuration to ecf/defs/retro/config.sh and adjust paths and server.
 #
 # This is the ecflow equivalent of the Rocoto workflow's ush/config.sh, for the parts we control.
-# It is sourced by ush/retro/setup_retro_links.sh, ecf/defs/retro/make_rrfs_retro_def.sh,
+# It is sourced by ush/retro/setup_retro_links.sh, ecf/defs/retro/make_rrfs_retro_def.py,
 # ush/prod_clone/make_retro_def.sh and ush/retro/start_retro.sh, so edit values here instead of
 # passing them on every command line. Most settings honor environment overrides, so one-off runs
 # can still say e.g.
 #
-#   RETRO_START=20240510 ./make_rrfs_retro_def.sh
+#   RETRO_START=20240510 ./make_rrfs_retro_def.py
 #
 # What is NOT here, because the suite reads it at run time rather than at generation time:
 #   fix/workflow/<WGF>/workflow.conf   job resources (NNODES_*, PPN_*, TPP_*) and science switches;
@@ -121,8 +121,6 @@ STOP_AFTER_ANALYSIS=${STOP_AFTER_ANALYSIS:-FALSE}
 # Cycles run at once; increasing beyond 2 could break satbias cycling
 # Chains run back to back below 13; 13 or more lets the next chain start alongside the current one
 CYCLE_THROTTLE=${CYCLE_THROTTLE:-1}
-# YES relaxes the suite's 399 clock-time triggers so cycles are not gated on the wall clock
-RETRO=${RETRO:-YES}
 
 # Which workflow groups to run. FALSE gives that group's families defstatus complete.
 # The ensemble forecast recenters on EnKF output; a disabled EnKF can use staged data instead.
@@ -193,7 +191,7 @@ ARCHIVE_ROOT=${ARCHIVE_ROOT:-/NCEPDEV/emc-meso/5year/${RDHPCS_USER}/RRFSv1/May20
 ARCHIVEDIR=${ARCHIVEDIR:-${ARCHIVE_ROOT}/${EXPT_ID}}
 # JEDI analysis, the Rocoto config.sh "JEDI options". DA_SYSTEM_DET picks which det analysis
 # runs, GSI (the operational route) or JEDI; the rest are read only when it is JEDI.
-# setup_retro_links.sh writes them into det/workflow.conf and make_rrfs_retro_def.sh sizes the
+# setup_retro_links.sh writes them into det/workflow.conf and make_rrfs_retro_def.py sizes the
 # job from them.
 DA_SYSTEM_DET=${DA_SYSTEM_DET:-JEDI}
 # JCB templates in parm/jedi select the conventional and reflectivity analyses. The CONUS
