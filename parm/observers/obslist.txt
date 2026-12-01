@@ -49,10 +49,13 @@ sfcshp_uv284
 vadwnd_uv224
 satwnd_uv245_270
 satwnd_uv245_272
+satwnd_uv245_273
 satwnd_uv246_270
 satwnd_uv246_272
+satwnd_uv246_273
 satwnd_uv247_270
 satwnd_uv247_272
+satwnd_uv247_273
 amsua_n19
 atms_n20
 atms_npp
