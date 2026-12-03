@@ -45,6 +45,44 @@ if [[ "${DO_RTMA^^}" == "TRUE" ]]; then
   export POST_GROUP_TOT_NUM=1
 fi
 
+# forecast model: mpas (MPAS-Model atmosphere_model.x) or ufs_mpas (UFS Weather Model with the
+# MPAS dycore and CCPP physics, built by sorc/build.ufs into exec/ufs_model.x)
+export FCST_MODEL=${FCST_MODEL:-mpas}
+if [[ "${FCST_MODEL}" == "ufs_mpas" ]]; then
+  # UFS-MPAS currently runs cold-start forecasts only: it cannot read mpasout/restart files
+  # (no DA cycling) and does not write mpasout files.
+  for opt in DO_CYC DO_SPINUP DO_JEDI DO_IODA DO_RADAR_REF DO_NONVAR_CLOUD_ANA DO_RECENTER DO_BLENDING DO_CHEMISTRY DO_RTMA DO_HOFX; do
+    if [[ "${!opt^^}" == "TRUE" ]]; then
+      echo "WARNING: ${opt}=true is not supported with FCST_MODEL=ufs_mpas; setting ${opt}=false" >&2
+    fi
+    export "${opt}"=false
+  done
+  export MPASOUT_INTERVAL=none
+  export MPASOUT_TIMELEVELS=""
+  # UFS-MPAS history/diag_phys files do not yet carry every field mpassit/UPP read
+  # (e.g. zgrid, u10/v10, soil and max/accumulated diagnostics), so post is off by default.
+  if [[ "${UFS_MPAS_DO_POST^^}" != "TRUE" ]]; then
+    export DO_POST=false
+  fi
+  export UFS_CCPP_SUITE=${UFS_CCPP_SUITE:-MPAS_RRFSv2_alpha}
+  export UFS_DT_ATMOS=${UFS_DT_ATMOS:-${FCST_DT}}
+  # UFS regression-test input data (FV3_fix, MERRA2 aerosol climatology, TEMPO tables)
+  case ${MACHINE} in
+    hera)     ufs_disknm=/scratch3/NAGAPE/epic/role.epic/UFS-WM_RT ;;
+    ursa)     ufs_disknm=/scratch4/NAGAPE/epic/role-epic/UFS-WM_RT ;;
+    orion)    ufs_disknm=/work2/noaa/epic/UFS-WM_RT ;;
+    hercules) ufs_disknm=/work2/noaa/epic/hercules/UFS-WM_RT ;;
+    gaeac6)   ufs_disknm=/gpfs/f6/bil-fire8/world-shared/role.epic/UFS-WM_RT ;;
+    derecho)  ufs_disknm=/glade/derecho/scratch/epicufsrt/ufs-weather-model/RT ;;
+    wcoss2)   ufs_disknm=/lfs/h2/emc/nems/noscrub/emc.nems/RT ;;
+    *)        ufs_disknm="" ;;
+  esac
+  export UFS_INPUTDATA_ROOT=${UFS_INPUTDATA_ROOT:-${ufs_disknm}/NEMSfv3gfs/input-data-20260617}
+  if [[ -z "${ufs_disknm}" ]] && [[ "${UFS_INPUTDATA_ROOT}" == /NEMSfv3gfs/* ]]; then
+    echo "WARNING: no default UFS_INPUTDATA_ROOT for ${MACHINE}; set it in the exp file" >&2
+  fi
+fi
+
 # PREP_LBC_LOOK_BACK_HRS
 if ${REALTIME:-false}; then
   export PREP_LBC_LOOK_BACK_HRS=${PREP_LBC_LOOK_BACK_HRS:-11}

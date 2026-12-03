@@ -48,3 +48,8 @@
 	url = https://github.com/RRFSx/regrid-wrapper.git
 	branch = main
 	ignore = all
+[submodule "sorc/ufs-weather-model"]
+	path = sorc/ufs-weather-model
+	url = https://github.com/dustinswales/ufs-weather-model
+        branch = feature/rrfsv2_workflow
+        ignore = all

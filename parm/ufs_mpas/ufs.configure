@@ -1,0 +1,31 @@
+#############################################
+####  UFS Run-Time Configuration File  ######
+#############################################
+
+# ESMF #
+logKindFlag:            ESMF_LOGKIND_MULTI_ON_ERROR
+globalResourceControl:  false
+
+# EARTH #
+EARTH_component_list: ATM
+EARTH_attributes::
+  Verbosity = 0
+::
+
+# ATM #
+ATM_model:                      mpas
+ATM_petlist_bounds:             0 ${last_pet}
+ATM_attributes::
+  Verbosity = 0
+  Diagnostic = 0
+  pio_typename = ${pio_typename}
+  pio_netcdf_format = ${pio_netcdf_format}
+  pio_numiotasks = ${pio_num_iotasks}
+  pio_stride = ${pio_stride}
+  pio_root = 0
+::
+
+# Run Sequence #
+runSeq::
+  ATM
+::
