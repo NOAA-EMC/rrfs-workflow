@@ -212,7 +212,7 @@ export OMP_STACKSIZE=${OMP_STACKSIZE:-1024m}
 #
 anlfile=${FORECAST_INPUT_PRODUCT}/fv_core.res.tile1.nc
 if [ "${MACHINE}" = "WCOSS2" ] &&
-   [ ${WGF} = "enkf" ] &&
+   [ "${WGF}" = "enkf" ] &&
    [ "${DA_SYSTEM_ENKF:-GSI}" = "JEDI" ] &&
    [ "${CYCLE_SUBTYPE}" != "ensinit" ] &&
    [ -f ${anlfile} ] &&
