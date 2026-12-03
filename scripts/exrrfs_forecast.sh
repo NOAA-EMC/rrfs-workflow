@@ -227,7 +227,7 @@ if [ ${WGF} = "enkf" ] && [ "${DA_SYSTEM_ENKF:-GSI}" = "JEDI" ] && [ "${CYCLE_SU
     --in_grid=${FIXrrfs}/gsi/${PREDEF_GRID_NAME}/fv3_grid_spec \
     --in_anl=${anlfile} \
     --remove_anl_winds >>$pgmout 2>errfile
-  ) 
+  )
   export err=$?; err_chk
   mv errfile errfile_ua2u
 fi
