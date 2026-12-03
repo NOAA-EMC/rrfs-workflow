@@ -211,8 +211,9 @@ export OMP_STACKSIZE=${OMP_STACKSIZE:-1024m}
 #-----------------------------------------------------------------------
 #
 anlfile=${FORECAST_INPUT_PRODUCT}/fv_core.res.tile1.nc
-if [ "${MACHINE}" = "WCOSS2" ] && [ ${WGF} = "enkf" ] && [ "${DA_SYSTEM_ENKF:-GSI}" = "JEDI" ] \
-   && [ "${CYCLE_SUBTYPE}" != "ensinit" ] && [ -f ${anlfile} ] && ncdump -h ${anlfile} | grep -q " ua_anl("; then
+if [ "${MACHINE}" = "WCOSS2" ] && [ ${WGF} = "enkf" ] &&
+   [ "${DA_SYSTEM_ENKF:-GSI}" = "JEDI" ] && [ "${CYCLE_SUBTYPE}" != "ensinit" ] && 
+   [ -f ${anlfile} ] && ncdump -h ${anlfile} | grep -q " ua_anl("; then
   export LD_LIBRARY_PATH="${RDASAPP_DIR:-${HOMErrfs}/sorc/RDASApp}/build/lib64:${LD_LIBRARY_PATH}"
   # Disable HDF5's advisory file locking to avoid intermittent failures
   export HDF5_USE_FILE_LOCKING=FALSE
