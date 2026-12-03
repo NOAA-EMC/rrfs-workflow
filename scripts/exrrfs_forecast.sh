@@ -211,18 +211,27 @@ export OMP_STACKSIZE=${OMP_STACKSIZE:-1024m}
 #-----------------------------------------------------------------------
 #
 anlfile=${FORECAST_INPUT_PRODUCT}/fv_core.res.tile1.nc
-if [ ${WGF} = "enkf" ] && [ "${DA_SYSTEM_ENKF:-GSI}" = "JEDI" ] && [ -f ${anlfile} ] \
-   && ncdump -h ${anlfile} | grep -q " ua_anl("; then
+if [ "${MACHINE}" = "WCOSS2" ] &&
+   [ "${WGF}" = "enkf" ] &&
+   [ "${DA_SYSTEM_ENKF:-GSI}" = "JEDI" ] &&
+   [ "${CYCLE_SUBTYPE}" != "ensinit" ] &&
+   [ -f ${anlfile} ] &&
+   ncdump -h ${anlfile} | grep -q " ua_anl("; then
   export LD_LIBRARY_PATH="${RDASAPP_DIR:-${HOMErrfs}/sorc/RDASApp}/build/lib64:${LD_LIBRARY_PATH}"
   # Disable HDF5's advisory file locking to avoid intermittent failures
   export HDF5_USE_FILE_LOCKING=FALSE
   export pgm="rdas_ua2u.x"
   cpreq -p ${EXECrrfs}/${pgm} ${DATA}/${pgm}
 
-  ${APRUN_UA} ${DATA}/${pgm} ua_update_u \
+  (
+    module use "${HOMErrfs}/modulefiles"
+    module load run_rdasapp_wcoss2
+
+    ${APRUN_UA} ${DATA}/${pgm} ua_update_u \
     --in_grid=${FIXrrfs}/gsi/${PREDEF_GRID_NAME}/fv3_grid_spec \
     --in_anl=${anlfile} \
     --remove_anl_winds >>$pgmout 2>errfile
+  )
   export err=$?; err_chk
   mv errfile errfile_ua2u
 fi
