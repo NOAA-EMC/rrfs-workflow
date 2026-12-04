@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Aloha! This file is to setup some top level experiment options
+# Bonjour! This file is to setup some top level experiment options for UFS-MPAS
 #
 # Cold-start-only CONUS 12km forecasts with the UFS Weather Model using the MPAS dynamical
 # core and CCPP physics (UFS-MPAS). ICs/LBCs are still made by init_atmosphere_model.x.
