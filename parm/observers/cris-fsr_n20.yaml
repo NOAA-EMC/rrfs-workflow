@@ -625,6 +625,7 @@
        # Step 16: Surface Temperature Jacobian Check over Land, reduce influence of land pionts on window channels, surface temperaure jacobian oove land larger than 0.2, rejected
        # ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------
        - filter: Bounds Check
+         apply at iterations: 0,1
          identifier:
            name: SurfaceTempJacobianCheck
            logging: true
@@ -849,6 +850,7 @@
        # Step 20: Useflag Check
        # ------------------------
        - filter: Bounds Check
+         apply at iterations: 0,1
          identifier:
            name: ChannelUseflagCheckRad
            logging: true
