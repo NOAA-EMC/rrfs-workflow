@@ -87,6 +87,10 @@ case ${MACHINE} in
   ncores=$(( NNODES_ANALYSIS_ENKF_JEDI*PPN_ANALYSIS_ENKF_JEDI ))
   depth=$(( 128 / PPN_ANALYSIS_ENKF_JEDI ))
   APRUN="mpiexec -n ${ncores} -ppn ${PPN_ANALYSIS_ENKF_JEDI} --cpu-bind core --depth ${depth}"
+  # single-task launch on the node named after it
+  APRUN_UA="mpiexec -n 1 -ppn 1 --cpu-bind none --hosts"
+  sort -u "${PBS_NODEFILE}" > job_nodes.txt
+  mapfile -t job_nodes < job_nodes.txt
   ;;
 #
 "URSA")
@@ -94,6 +98,10 @@ case ${MACHINE} in
   export OMP_NUM_THREADS=${TPP_ANALYSIS_ENKF_JEDI}
   ncores=$(( NNODES_ANALYSIS_ENKF_JEDI*PPN_ANALYSIS_ENKF_JEDI ))
   APRUN="srun --export=ALL -n ${ncores} --ntasks-per-node=${PPN_ANALYSIS_ENKF_JEDI} --cpus-per-task=${OMP_NUM_THREADS}"
+  # single-task launch on the node named after it
+  APRUN_UA="srun --export=ALL -N 1 -n 1 --exact --nodelist"
+  scontrol show hostnames "${SLURM_JOB_NODELIST}" > job_nodes.txt
+  mapfile -t job_nodes < job_nodes.txt
   ;;
 #
 esac
@@ -137,8 +145,8 @@ sed -i "s/hh/${HH}/"     coupler.res
 #
 # Loop through the members and link each background into the run directory.
 # JEDI writes the analysis in place, so the write goes straight through the
-# links into the member's forecast INPUT directory; the forecast job then
-# converts the analyzed A-grid wind to D-grid (exrrfs_forecast.sh).
+# links into the member's forecast INPUT directory; rdas_ua2u.x then
+# converts the analyzed A-grid wind to D-grid (see below).
 # phy_data.nc_prepdbz is the reflectivity-only copy prep_cyc made.
 #
 #-----------------------------------------------------------------------
@@ -281,6 +289,48 @@ cp "${pgmout}" "${COMOUT}"/analysis/"${RUN}".t"${HH}"z.jediout_getkf.tm00
 cp "${JCB_CONFIG_ENKF}" "${COMOUT}"/analysis
 cp ${jedi_yaml} "${COMOUT}"/analysis/${jedi_yaml}
 mv errfile errfile_jedi_enkf
+#
+#-----------------------------------------------------------------------
+#
+# Convert each member's A-grid wind increment to a D-grid increment.
+#
+# GETKF writes the analyzed A-grid wind as ua_anl/va_anl beside the
+# background D-grid u/v. rdas_ua2u.x's --in_anl mode converts the A-grid
+# wind increment (ua_anl-ua, va_anl-va) to a D-grid increment, adds it to
+# u/v in place and removes ua_anl/va_anl (--remove_anl_winds). It runs on
+# one task, so all members run at once, spread one per node round robin
+# because each holds the full 3-D winds in memory.
+#
+#-----------------------------------------------------------------------
+#
+# Disable HDF5's advisory file locking to avoid intermittent failures
+export HDF5_USE_FILE_LOCKING=FALSE
+export pgm="rdas_ua2u.x"
+cpreq -p "${EXECrrfs}"/${pgm} ./${pgm}
+
+pids=()
+for imem in $(seq 1 "${NUM_ENS_MEMBERS}"); do
+  memcharv0="mem"$(printf %03i "${imem}")
+  node=${job_nodes[$(( (imem - 1) % ${#job_nodes[@]} ))]}
+  # the real file, not the link: --remove_anl_winds replaces the file it is given with a copy
+  anlfile=$(readlink -f data/inputs/"${memcharv0}"/fv_core.res.tile1.nc)
+  ${APRUN_UA} "${node}" ./${pgm} ua_update_u \
+    --in_grid=fv3_grid_spec \
+    --in_anl="${anlfile}" \
+    --remove_anl_winds > ua2u_"${memcharv0}".log 2>&1 &
+  pids+=($!)
+done
+
+err=0
+for imem in $(seq 1 "${NUM_ENS_MEMBERS}"); do
+  memcharv0="mem"$(printf %03i "${imem}")
+  if ! wait "${pids[$(( imem - 1 ))]}"; then
+    echo "ERROR: ${pgm} failed for ${memcharv0}, see ua2u_${memcharv0}.log"
+    err=1
+  fi
+  cat ua2u_"${memcharv0}".log >> "${pgmout}"
+done
+export err; err_chk
 
 print_info_msg "
 ========================================================================
