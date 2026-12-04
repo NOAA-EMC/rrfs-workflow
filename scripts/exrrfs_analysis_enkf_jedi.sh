@@ -312,7 +312,6 @@ pids=()
 for imem in $(seq 1 "${NUM_ENS_MEMBERS}"); do
   memcharv0="mem"$(printf %03i "${imem}")
   node=${job_nodes[$(( (imem - 1) % ${#job_nodes[@]} ))]}
-  # the real file, not the link: --remove_anl_winds replaces the file it is given with a copy
   anlfile=$(readlink -f data/inputs/"${memcharv0}"/fv_core.res.tile1.nc)
   ${APRUN_UA} "${node}" ./${pgm} ua_update_u \
     --in_grid=fv3_grid_spec \
