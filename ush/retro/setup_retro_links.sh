@@ -269,8 +269,7 @@ for name in DO_RADDA RUN_RADAR OB_TYPE RUN_SUBHOURLY_POST JCB_CONFIG_CONV JCB_CO
 done
 
 # The JEDI EnKF settings, into enkf/workflow.conf. With DA_SYSTEM_ENKF there, prep_cyc makes the
-# members' reflectivity file for GETKF and the forecast turns the analyzed A-grid wind into D-grid
-# wind. GETKF also reads the MRMS reflectivity in IODA.
+# members' reflectivity file for GETKF. GETKF also reads the MRMS reflectivity in IODA.
 if [ "${DA_SYSTEM_ENKF:-GSI}" = "JEDI" ] || [ "${DA_SYSTEM_ENKF:-GSI}" = "jedi" ]; then
   echo "export DA_SYSTEM_ENKF='JEDI'" >> ./enkf/workflow.conf
   echo "export DO_IODA_MRMS='TRUE'" >> ./enkf/workflow.conf
