@@ -137,6 +137,25 @@ case ${task_id} in
     module purge
     module load "chem-regrid/${MACHINE}.${COMPILER}"
     ;;
+  fcst*)
+    module purge
+    if [[ "${FCST_MODEL:-mpas}" == "ufs_mpas" ]]; then
+      # run ufs_model.x with the modules it was built with (recorded by sorc/build.ufs)
+      ufs_modulefile=$(cat "${HOMErrfs}/exec/ufs_model.x.modulefile" 2>/dev/null)
+      if [[ -z "${ufs_modulefile}" ]]; then
+        echo "FATAL ERROR: ${HOMErrfs}/exec/ufs_model.x.modulefile not found; run sorc/build.ufs first"
+        exit 1
+      fi
+      if [[ ${MACHINE} == "gaeac6" ]]; then
+        module reset
+      fi
+      module use "${HOMErrfs}/sorc/ufs-weather-model/modulefiles"
+      module load "${ufs_modulefile}"
+    else
+      module load "rrfs/${MACHINE}.${COMPILER}"
+    fi
+    module load nco
+    ;;
   *)
     module purge
     module load "rrfs/${MACHINE}.${COMPILER}"

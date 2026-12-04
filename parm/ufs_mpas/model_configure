@@ -1,0 +1,25 @@
+start_year:              ${syear}
+start_month:             ${smonth}
+start_day:               ${sday}
+start_hour:              ${shour}
+start_minute:            0
+start_second:            0
+fhrot:                   0
+
+dt_atmos:                ${dt_atmos}
+restart_interval:        0
+restart_fh:              ${restart_fh}
+
+nhours_fcst:             ${fcst_len_hrs_thiscyc}
+output_fh:               ${output_fh}
+
+quilting:                .false.
+quilting_restart:        .false.
+itasks:                  1
+output_history:          .true.
+history_file_on_native_grid: .true.
+num_files:               2
+fv3atm_output_dir:       ./
+filename_base:           'atm' 'sfc'
+output_grid:             'mpas'
+output_file:             'netcdf'

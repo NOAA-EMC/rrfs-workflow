@@ -61,6 +61,19 @@ def fcst(xmlFile, expdir, do_ensemble=False, dcEnsGrpInfo=None, do_spinup=False,
         'FCST_SUBSTEPS': os.getenv('FCST_SUBSTEPS', 'FCST_SUBSTEPS_not_defined'),
         'FCST_RADT': os.getenv('FCST_RADT', 'FCST_RADT_not_defined'),
     }
+    fcst_model = os.getenv('FCST_MODEL', 'mpas').lower()
+    if fcst_model == 'ufs_mpas':
+        if do_spinup:
+            print("FATAL: FCST_MODEL=ufs_mpas does not support spinup cycles")
+            sys.exit(1)
+        dcTaskEnv['FCST_MODEL'] = 'ufs_mpas'
+        dcTaskEnv['UFS_INPUTDATA_ROOT'] = os.getenv('UFS_INPUTDATA_ROOT', 'UFS_INPUTDATA_ROOT_not_defined')
+        dcTaskEnv['UFS_CCPP_SUITE'] = os.getenv('UFS_CCPP_SUITE', 'MPAS_RRFSv2_alpha')
+        dcTaskEnv['UFS_DT_ATMOS'] = os.getenv('UFS_DT_ATMOS', fcst_dt)
+        for key in ['UFS_CONSTITUENTS_XML', 'UFS_STREAM_LIST_DIR', 'UFS_FHZERO', 'UFS_DEBUG',
+                    'UFS_BLOCKSIZE', 'UFS_PIO_TYPENAME', 'UFS_PIO_NETCDF_FORMAT', 'UFS_LBC_FILE_LIST']:
+            if os.getenv(key, '') != '':
+                dcTaskEnv[key] = os.getenv(key)
     if os.getenv('FCST_CONVECTION_SCHEME', 'FALSE').upper() == 'TRUE':
         dcTaskEnv['FCST_CONVECTION_SCHEME'] = "TRUE"
     if os.getenv('FCST_GFL_SUB3D', '') != '':

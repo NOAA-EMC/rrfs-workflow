@@ -56,7 +56,11 @@ fi
 # Execute the script.
 #----------------------------------------
 export pgmout="${DATA}/OUTPUT.$$"
-"${HOMErrfs}"/scripts/exrrfs_fcst.sh
+if [[ "${FCST_MODEL:-mpas}" == "ufs_mpas" ]]; then
+  "${HOMErrfs}"/scripts/exrrfs_fcst_ufs.sh  # UFS Weather Model with the MPAS dycore + CCPP physics
+else
+  "${HOMErrfs}"/scripts/exrrfs_fcst.sh
+fi
 export err=$?; err_chk
 
 if [[ -e "${pgmout}" ]]; then

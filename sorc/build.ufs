@@ -1,0 +1,78 @@
+#!/usr/bin/env bash
+# shellcheck disable=SC1090,SC1091
+#
+# Build the UFS Weather Model with the MPAS dynamical core (APP=ATMMPAS)
+# from sorc/ufs-weather-model and install it as exec/ufs_model.x
+#
+# Optional environment variables:
+#   UFS_COMPILER     compiler flavor of the UWM modulefile (gnu, intel, oneapi, ...).
+#                    Default: gnu when ufs_${MACHINE}.gnu.lua exists (the only combination
+#                    exercised by the UWM ATMMPAS regression tests), otherwise intel.
+#   UFS_CCPP_SUITES  comma-separated CCPP suites to compile (default: MPAS_RRFSv2_alpha)
+#   UFS_BUILD_TYPE   Release (default) or Debug
+#   UFS_BUILD_JOBS   parallel make jobs (default: 8)
+#
+set -x
+date
+rundir="$( cd "$( dirname "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )"
+HOMErrfs="$(dirname "${rundir}")"
+UFSDIR="${HOMErrfs}/sorc/ufs-weather-model"
+
+source "${HOMErrfs}/workflow/tools/detect_machine.sh"
+
+# make sure the UWM and all of its nested submodules are checked out
+if [[ ! -s "${UFSDIR}/CMakeLists.txt" || ! -f "${UFSDIR}/UFSATM/mpas/MPAS-Model/Makefile" ]]; then
+  cd "${HOMErrfs}" || exit 1
+  git submodule update --init --recursive sorc/ufs-weather-model || exit 1
+fi
+
+# pick the UWM modulefile
+if [[ -z "${UFS_COMPILER}" ]]; then
+  if [[ -s "${UFSDIR}/modulefiles/ufs_${MACHINE}.gnu.lua" ]]; then
+    UFS_COMPILER=gnu
+  else
+    UFS_COMPILER=intel
+    echo "WARNING: no GNU modulefile for ${MACHINE}; building with ${UFS_COMPILER}."
+    echo "WARNING: UWM only regression-tests APP=ATMMPAS with GNU."
+  fi
+fi
+modulefile="ufs_${MACHINE}.${UFS_COMPILER}"
+if [[ ! -s "${UFSDIR}/modulefiles/${modulefile}.lua" ]]; then
+  echo "FATAL ERROR: ${UFSDIR}/modulefiles/${modulefile}.lua not found"
+  exit 1
+fi
+
+case ${MACHINE} in
+  derecho)
+    module --force purge
+    ;;
+  gaeac?)
+    module reset
+    ;;
+  *)
+    module purge
+    ;;
+esac
+module use "${UFSDIR}/modulefiles"
+module load "${modulefile}"
+module list
+
+suites=${UFS_CCPP_SUITES:-MPAS_RRFSv2_alpha}
+build_type=${UFS_BUILD_TYPE:-Release}
+export CMAKE_FLAGS="-DAPP=ATMMPAS -DCCPP_SUITES=${suites} -D32BIT=ON -DMPI=ON -DCMAKE_BUILD_TYPE=${build_type}"
+if [[ "${build_type,,}" == "debug" ]]; then
+  CMAKE_FLAGS+=" -DDEBUG=ON"
+fi
+export BUILD_DIR="${UFSDIR}/build_wxwf"
+export BUILD_JOBS=${UFS_BUILD_JOBS:-8}
+export BUILD_VERBOSE=""
+
+rm -rf "${BUILD_DIR}"
+bash -x "${UFSDIR}/build.sh" || { echo "FATAL ERROR: UFS-MPAS build failed"; exit 1; }
+
+mkdir -p "${HOMErrfs}/exec"
+echo "copy ${BUILD_DIR}/ufs_model to ../exec/ufs_model.x"
+cp "${BUILD_DIR}/ufs_model" "${HOMErrfs}/exec/ufs_model.x" || exit 1
+# record the run-time environment so that the fcst task loads the same modules
+echo "${modulefile}" > "${HOMErrfs}/exec/ufs_model.x.modulefile"
+exit 0

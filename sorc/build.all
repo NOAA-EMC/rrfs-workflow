@@ -20,6 +20,8 @@ get_parms(){
     chem_opt=${str}
   elif [[ "${str}" == noda ]]; then
     da_opt=${str}
+  elif [[ "${str}" == ufs ]]; then
+    ufs_opt=${str}
   elif [[ "${str}" == jedi_full_scalars ]] || [[ "${str}" = wofs  ]]; then
     export REDUCED_SCALARS=false
   fi
@@ -57,6 +59,10 @@ echo "building all components, it may take more than one hour..."
 
 if [[ "${da_opt}" == "build_rdas" ]]; then
   ./build.rdas &> ./log.build.rdas 2>&1 &
+fi
+
+if [[ "${ufs_opt}" == "ufs" ]]; then  # UFS Weather Model with the MPAS dycore (FCST_MODEL=ufs_mpas)
+  ./build.ufs &> ./log.build.ufs 2>&1 &
 fi
 
 wait

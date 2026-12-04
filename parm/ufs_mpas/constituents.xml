@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Advected constituents for UFS-MPAS with the MPAS_RRFSv2_alpha suite (TEMPO, aerosol-aware,
+  imp_physics=88) and prognostic ozone (GFS_photochemistry).
+
+  - "name" must match the scalar names written by init_atmosphere into init.nc/lbc*.nc
+    (and is what GFS_typedefs::get_physics_tracer_index looks up for the MPAS dycore).
+  - qv must be first.
+  - water_species="yes" marks the MPAS moisture range (mixing ratios only).
+  - o3mr is not in init.nc; UFSATM initializes it from climatology on the first step.
+  Point UFS_CONSTITUENTS_XML at a different file to override this one.
+-->
+<constituents>
+  <var name="qv"   standard_name="water_vapor_mixing_ratio_wrt_dry_air"                units="kg kg-1" type="real" kind="kind_phys" allocatable="yes" dimensions="(horizontal_dimension,vertical_layer_dimension)" water_species="yes"/>
+  <var name="qc"   standard_name="cloud_liquid_water_mixing_ratio_wrt_dry_air"         units="kg kg-1" type="real" kind="kind_phys" allocatable="yes" dimensions="(horizontal_dimension,vertical_layer_dimension)" water_species="yes"/>
+  <var name="qr"   standard_name="rain_mixing_ratio_wrt_dry_air"                       units="kg kg-1" type="real" kind="kind_phys" allocatable="yes" dimensions="(horizontal_dimension,vertical_layer_dimension)" water_species="yes"/>
+  <var name="qi"   standard_name="cloud_ice_mixing_ratio_wrt_dry_air"                  units="kg kg-1" type="real" kind="kind_phys" allocatable="yes" dimensions="(horizontal_dimension,vertical_layer_dimension)" water_species="yes"/>
+  <var name="qs"   standard_name="snow_mixing_ratio_wrt_dry_air"                       units="kg kg-1" type="real" kind="kind_phys" allocatable="yes" dimensions="(horizontal_dimension,vertical_layer_dimension)" water_species="yes"/>
+  <var name="qg"   standard_name="graupel_mixing_ratio_wrt_dry_air"                    units="kg kg-1" type="real" kind="kind_phys" allocatable="yes" dimensions="(horizontal_dimension,vertical_layer_dimension)" water_species="yes"/>
+  <var name="nc"   standard_name="mass_number_concentration_of_cloud_liquid_water_particles_in_air" units="kg-1" type="real" kind="kind_phys" allocatable="yes" dimensions="(horizontal_dimension,vertical_layer_dimension)" water_species="no"/>
+  <var name="ni"   standard_name="mass_number_concentration_of_cloud_ice_water_crystals_in_air"     units="kg-1" type="real" kind="kind_phys" allocatable="yes" dimensions="(horizontal_dimension,vertical_layer_dimension)" water_species="no"/>
+  <var name="nr"   standard_name="mass_number_concentration_of_rain_water_in_air"                   units="kg-1" type="real" kind="kind_phys" allocatable="yes" dimensions="(horizontal_dimension,vertical_layer_dimension)" water_species="no"/>
+  <var name="nwfa" standard_name="mass_number_concentration_of_hygroscopic_aerosols"                units="kg-1" type="real" kind="kind_phys" allocatable="yes" dimensions="(horizontal_dimension,vertical_layer_dimension)" water_species="no"/>
+  <var name="nifa" standard_name="mass_number_concentration_of_nonhygroscopic_ice_nucleating_aerosols" units="kg-1" type="real" kind="kind_phys" allocatable="yes" dimensions="(horizontal_dimension,vertical_layer_dimension)" water_species="no"/>
+  <var name="o3mr" standard_name="ozone_mixing_ratio"                                  units="kg kg-1" type="real" kind="kind_phys" allocatable="yes" dimensions="(horizontal_dimension,vertical_layer_dimension)" water_species="no"/>
+</constituents>
