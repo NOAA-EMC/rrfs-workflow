@@ -557,7 +557,8 @@ export HDF5_USE_FILE_LOCKING=FALSE
 export pgm="rdas_ua2u.x"
 cpreq -p "${EXECrrfs}"/${pgm} ./${pgm}
 
-${APRUN_UA} ./${pgm} ua_update_u --in_grid=fv3_grid_spec --in_anl=fv3_dynvars --remove_anl_winds >>"${pgmout}" 2>errfile
+anlfile=$(readlink -f fv3_dynvars)
+${APRUN_UA} ./${pgm} ua_update_u --in_grid=fv3_grid_spec --in_anl="${anlfile}" --remove_anl_winds >>"${pgmout}" 2>errfile
 export err=$?; err_chk
 mv errfile errfile_ua2u
 
