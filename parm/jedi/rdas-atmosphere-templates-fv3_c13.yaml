@@ -440,38 +440,3 @@ atmosphere_obsbiasout_prefix: APREFIX
 atmosphere_obsbiasout_suffix: ".satbias.nc"
 atmosphere_obsbiascovout_prefix: APREFIX
 atmosphere_obsbiascovout_suffix: ".satbias_cov.nc"
-
-
-# Local Ensemble DA (LETKF)
-# -------------------------
-local_ensemble_da_solver: GETKF
-
-increment_variables:
-- eastward_wind
-- northward_wind
-- air_temperature
-- air_pressure_thickness
-- water_vapor_mixing_ratio_wrt_moist_air
-- cloud_liquid_ice
-- cloud_liquid_water
-- ozone_mass_mixing_ratio
-
-# Veritcal localization for GETKF
-vl_fraction_of_retained_variance: 0.750
-vl_lengthscale: 2.1
-vl_lengthscale_units: logp
-inflation_rtps: 0.85
-inflation_rtpp: 0.0
-inflation_mult: 1.0
-
-# Driver
-driver_update_obs_config_with_geometry_info: true
-driver_save_posterior_mean: false
-driver_save_posterior_ensemble: false
-driver_save_prior_mean: false
-driver_save_posterior_mean_increment: false
-driver_save_posterior_ensemble_increments: true
-
-# Diagnostics
-atmosphere_ensemble_increment_prefix: "./anl/mem%{member}%/atminc."
-atmosphere_posterior_output_gaussian: "./mem%{member}%/atmanl."
