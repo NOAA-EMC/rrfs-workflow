@@ -65,7 +65,7 @@ increment_variables:
 vl_fraction_of_retained_variance: 0.850
 vl_lengthscale: 0.50
 vl_lengthscale_units: logp
-inflation_rtps: 1.0
+inflation_rtps: 1.1
 inflation_rtpp: 0.0
 inflation_mult: 1.0
 
