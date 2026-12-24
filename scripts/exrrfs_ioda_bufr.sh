@@ -182,6 +182,7 @@ yaml_list=(
 "prepbufr_aircar.yaml"
 "prepbufr_aircft.yaml"
 "prepbufr_ascatw.yaml"
+"prepbufr_gpsipw.yaml"
 "prepbufr_msonet.yaml"
 "prepbufr_proflr.yaml"
 "prepbufr_rassda.yaml"
@@ -426,6 +427,10 @@ for ioda_file in ioda*.nc; do
     export err=$?; err_chk
     base_name=$(basename "${ioda_file}" .nc)
     mv  "${base_name}_dc.nc" "${base_name}.nc"
+    # GPS IPW is a column observation. It has surfacePressure but no MetaData/pressure.
+    if [[ "${ioda_file}" == ioda_gpsipw.nc ]]; then
+      continue
+    fi
     export pgm="offline_ioda_patch.py"
     if [[ "${ioda_file}" == *nexrad* ]]; then
       echo "Skipping ioda_patch for ${ioda_file}"
