@@ -432,8 +432,8 @@ fi
 # are intentionally opt-in and are applied after external checkout.
 if [ "${BUILD_WORKAROUND}" = true ] && [ "${BUILD_RDASAPP}" = "on" ]; then
   printf "... copying RDASApp workaround codes ...\n"
-  cp "${SORC_DIR}/_workaround_/gsibec/constants.f90" \
-     "${SORC_DIR}/RDASApp/sorc/gsibec/src/gsibec/gsi/constants.f90"
+  # cp "${SORC_DIR}/_workaround_/gsibec/constants.f90" \
+  #    "${SORC_DIR}/RDASApp/sorc/gsibec/src/gsibec/gsi/constants.f90"
   cp "${SORC_DIR}/_workaround_/gsibec/mod_fv3_lola.f90" \
      "${SORC_DIR}/RDASApp/sorc/gsibec/src/gsibec/gsi/mod_fv3_lola.f90"
   cp "${SORC_DIR}/_workaround_/gsibec/gsimod.F90" \
@@ -453,11 +453,11 @@ fi
 
 
 # Apply the GSI qmin source overlay only when this build includes GSI.
-if [ "${BUILD_WORKAROUND}" = true ] && [ "${BUILD_GSI}" = "on" ]; then
-  printf "... copying GSI qmin workaround source ...\n"
-  cp "${SORC_DIR}/_workaround_/gsi/constants.f90" \
-     "${SORC_DIR}/gsi/src/gsi/constants.f90"
-fi
+# if [ "${BUILD_WORKAROUND}" = true ] && [ "${BUILD_GSI}" = "on" ]; then
+#   printf "... copying GSI qmin workaround source ...\n"
+#   cp "${SORC_DIR}/_workaround_/gsi/constants.f90" \
+#      "${SORC_DIR}/gsi/src/gsi/constants.f90"
+# fi
 
 # Apply surface duplicate, aircraft reject-list and RASS temperature fixes for GSI db90edf.
 if [ "${BUILD_WORKAROUND}" = true ] && [ "${BUILD_GSI}" = "on" ]; then
