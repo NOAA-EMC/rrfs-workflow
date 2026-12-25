@@ -109,7 +109,8 @@ YYYYMMDD=${YYYYMMDDHH:0:8}
 #
 OBSTYPE_SOURCE=${OBSTYPE_SOURCE:-"rrfs"}
 obs_source=${OBSTYPE_SOURCE}
-if [[ ${HH} -eq '00' || ${HH} -eq '12' ]]; then
+# Deterministic retros use the regular dump at every hour to match GSI analysis.
+if [[ ( ${RETRO:-NO} != YES || ${WGF} != det ) && ( ${HH} == 00 || ${HH} == 12 ) ]]; then
   obs_source=${OBSTYPE_SOURCE}_e
 fi
 
@@ -130,10 +131,8 @@ esac
 #
 #-----------------------------------------------------------------------
 #
-# Copy the BUFR files to be converted into the working directory. The
-# early (_e) dumps used at 00z and 12z carry only a subset of the types,
-# so each copy is optional: a type that is not there is skipped further
-# down rather than failing the task.
+# Copy the BUFR files to the working directory. Early (_e) dumps at
+# 00Z and 12Z carry only a subset of the types, so skip missing types.
 #
 #-----------------------------------------------------------------------
 #
