@@ -142,6 +142,27 @@ def to_plain(obj):
 
     return obj
 
+def parse_aircraft_reject_list(path):
+    """Read GSI aircraft flags and both the tail and MDCRS identifiers."""
+    flags = {"airTemperature": (10, "T"), "winds": (12, "W"), "specificHumidity": (14, "R")}
+    rejected = {var: set() for var in flags}
+    counts = {var: 0 for var in flags}
+    with open(path) as f:
+        for _ in range(16):
+            next(f, None)
+        for line in f:
+            # A five-digit FSL number shifts the MDCRS ID one column right.
+            # Read the two fields following the fixed T/W/R flags by token.
+            fields = line[15:].split(maxsplit=2)
+            mdcrs = fields[1] if len(fields) >= 2 else ""
+            ids = {line[:8].strip(), mdcrs} - {"", "--------"}
+            for var, (col, flag) in flags.items():
+                if line[col:col + 1] == flag:
+                    rejected[var].update(ids)
+                    counts[var] += 1
+    print("Aircraft reject list T, W, R rows:", *counts.values())
+    return {var: sorted(ids) for var, ids in rejected.items()}
+
 def parse_gsd_sfcobs_uselist(path):
     station_accepts = {
         "wind": {},
@@ -282,6 +303,13 @@ if __name__ == "__main__":
     jcb_config["msonet_station_accepts_specificHumidity"] = msonet_station_accepts_specificHumidity
     jcb_config["msonet_provider_accepts_allsprvs"] = msonet_provider_accepts_allsprvs
     jcb_config["msonet_provider_accepts_subproviders"] = msonet_provider_accepts_subproviders
+
+    aircraft_path = task_config.get("aircraft_reject_list")
+    if aircraft_path:
+        if Path(aircraft_path).is_file():
+            jcb_config["aircraft_rejects"] = parse_aircraft_reject_list(aircraft_path)
+        else:
+            print(f"WARNING: Aircraft reject list {aircraft_path} not found, skipping aircraft screening")
 
     # Per-cycle updates
     cycle_config = update_cycle_times(jcb_config, cycle_str)

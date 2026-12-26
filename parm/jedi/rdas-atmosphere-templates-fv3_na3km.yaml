@@ -216,7 +216,8 @@ mesonet_use_list_specificHumidity: true
 mesonet_use_list_stationPressure: true
 mesonet_gsd_sfcobs_uselist: gsd_sfcobs_uselist.txt
 mesonet_gsd_sfcobs_provider: gsd_sfcobs_provider.txt
-max_pool_size: 80
+aircraft_reject_list: "@AIRCRAFT_REJECT_LIST@"
+max_pool_size: 4
 write_multiple_files: false
 
 observations:
@@ -278,6 +279,7 @@ observations:
 
 # Remote
 #- gnss_zenithTotalDelay
+- gpsipw_totalPrecipitableWater_153
 
 # Meteosat / EUMETSAT satelliteIdentifier 56
 #- satwnd_winds_243_56
@@ -384,6 +386,7 @@ iuse_sfcshp_winds_284: accept
 
 # Remote
 iuse_gnss_zenithTotalDelay: accept
+iuse_gpsipw_totalPrecipitableWater_153: accept
 iuse_satwnd_winds_243_56: accept
 iuse_satwnd_winds_253_56: accept
 iuse_satwnd_winds_243_57: accept

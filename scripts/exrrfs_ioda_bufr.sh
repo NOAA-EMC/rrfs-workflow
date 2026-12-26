@@ -109,7 +109,8 @@ YYYYMMDD=${YYYYMMDDHH:0:8}
 #
 OBSTYPE_SOURCE=${OBSTYPE_SOURCE:-"rrfs"}
 obs_source=${OBSTYPE_SOURCE}
-if [[ ${HH} -eq '00' || ${HH} -eq '12' ]]; then
+# Deterministic retros use the regular dump at every hour to match GSI analysis.
+if [[ ( ${RETRO:-NO} != YES || ${WGF} != det ) && ( ${HH} == 00 || ${HH} == 12 ) ]]; then
   obs_source=${OBSTYPE_SOURCE}_e
 fi
 
@@ -130,10 +131,8 @@ esac
 #
 #-----------------------------------------------------------------------
 #
-# Copy the BUFR files to be converted into the working directory. The
-# early (_e) dumps used at 00z and 12z carry only a subset of the types,
-# so each copy is optional: a type that is not there is skipped further
-# down rather than failing the task.
+# Copy the BUFR files to the working directory. Early (_e) dumps at
+# 00Z and 12Z carry only a subset of the types, so skip missing types.
 #
 #-----------------------------------------------------------------------
 #
@@ -182,6 +181,7 @@ yaml_list=(
 "prepbufr_aircar.yaml"
 "prepbufr_aircft.yaml"
 "prepbufr_ascatw.yaml"
+"prepbufr_gpsipw.yaml"
 "prepbufr_msonet.yaml"
 "prepbufr_proflr.yaml"
 "prepbufr_rassda.yaml"
@@ -426,6 +426,10 @@ for ioda_file in ioda*.nc; do
     export err=$?; err_chk
     base_name=$(basename "${ioda_file}" .nc)
     mv  "${base_name}_dc.nc" "${base_name}.nc"
+    # GPS IPW is a column observation. It has surfacePressure but no MetaData/pressure.
+    if [[ "${ioda_file}" == ioda_gpsipw.nc ]]; then
+      continue
+    fi
     export pgm="offline_ioda_patch.py"
     if [[ "${ioda_file}" == *nexrad* ]]; then
       echo "Skipping ioda_patch for ${ioda_file}"

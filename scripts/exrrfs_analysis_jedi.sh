@@ -280,6 +280,23 @@ fi
 cpreq -p "${PARM_JCB}"/"${jcb_config}" .
 cpreq -p "${FIX_GSI}"/gsd_sfcobs_uselist.txt .
 cpreq -p "${FIX_GSI}"/gsd_sfcobs_provider.txt .
+# Follow GSI's list precedence. Leave the path empty on a miss so a retry
+# cannot reuse a stale copy of current_bad_aircraft in the work directory.
+aircraft_list=""
+if grep -q '@AIRCRAFT_REJECT_LIST@' "${jcb_config}"; then
+  previous_day=$(date -u -d "${YYYYMMDD} yesterday" +%Y%m%d) || exit 1
+  for candidate in "${FIX_GSI}/current_bad_aircraft.txt" "${FIX_GSI}/${previous_day}_rejects.txt"; do
+    if [[ -r "${candidate}" ]]; then
+      aircraft_list=current_bad_aircraft
+      cpreq -p "${candidate}" "${aircraft_list}" || exit 1
+      print_info_msg "${VERBOSE}" "Use aircraft reject list: ${candidate}"
+      break
+    fi
+  done
+  if [[ -z "${aircraft_list}" ]]; then
+    print_info_msg "WARNING: No aircraft reject list found in ${FIX_GSI} for ${YYYYMMDDHH}"
+  fi
+fi
 cpreq -p "${USHrrfs}"/run_jcb.py .
 # Prepare a writable runtime namelist for the configured grid ratio.
 cpreq -p "${PARM_JCB}"/"${PREDEF_GRID_NAME}"/gsiparm_regional.anl .
@@ -298,6 +315,7 @@ sed -i \
   -e "s|@ATMOSPHERE_BACKGROUND_TIME_ISO@|'${WIN_ISO}'|" \
   -e "s|@ATMOSPHERE_BACKGROUND_TIME_PREFIX@|'${WIN_PREFIX}'|" \
   -e "s|@SUFFIX@|${SUFFIX}|g" \
+  -e "s|@AIRCRAFT_REJECT_LIST@|${aircraft_list}|" \
   "${jcb_config}"
 
 python run_jcb.py "${YYYYMMDDHH}" "${jcb_config}" "${jedi_yaml}" || exit 1
