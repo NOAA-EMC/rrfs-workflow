@@ -459,10 +459,11 @@ fi
 #      "${SORC_DIR}/gsi/src/gsi/constants.f90"
 # fi
 
-# Apply surface duplicate, aircraft reject-list and RASS temperature fixes for GSI db90edf.
+# Apply surface duplicate, aircraft reject-list, RASS temperature and FV3 q2m fixes for GSI db90edf.
 if [ "${BUILD_WORKAROUND}" = true ] && [ "${BUILD_GSI}" = "on" ]; then
-  printf "... copying GSI surface duplicate, aircraft reject-list and RASS temperature workarounds ...\n"
+  printf "... copying GSI surface duplicate, aircraft reject-list, RASS temperature and FV3 q2m workarounds ...\n"
   cp "${SORC_DIR}/_workaround_/gsi/aircraftobsqc.f90" \
+     "${SORC_DIR}/_workaround_/gsi/gsi_rfv3io_mod.f90" \
      "${SORC_DIR}/_workaround_/gsi/read_prepbufr.F90" \
      "${SORC_DIR}/_workaround_/gsi/setupt.f90" \
      "${SORC_DIR}/_workaround_/gsi/setupq.f90" \
