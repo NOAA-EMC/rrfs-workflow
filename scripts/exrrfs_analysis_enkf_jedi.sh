@@ -327,6 +327,11 @@ for imem in $(seq 1 "${NUM_ENS_MEMBERS}"); do
 done
 export err; err_chk
 
+# Save the Jdiag files for diagnostic tools (only written with write_obsdataout: true)
+if compgen -G "jdiag*" > /dev/null; then
+  cp jdiag* "${COMOUT}"/analysis
+fi
+
 print_info_msg "
 ========================================================================
 JEDI-EnKF PROCESS completed successfully!!!

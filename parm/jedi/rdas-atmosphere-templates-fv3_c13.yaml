@@ -38,6 +38,7 @@ distribution: RoundRobin
 obs_data_container: OSDF
 empty_obs_space_action: create output
 write_into_existing_files: true
+write_obsdataout: true
 
 analysis_variables:
 - eastward_wind
