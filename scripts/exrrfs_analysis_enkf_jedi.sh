@@ -328,9 +328,11 @@ done
 export err; err_chk
 
 # Save the Jdiag files for diagnostic tools (only written with write_obsdataout: true)
-if [[ -n "$(compgen -G "jdiag*")" ]]; then
-  cp jdiag* "${COMOUT}"/analysis
-fi
+for jdiag in jdiag*; do
+  if [ -e "${jdiag}" ]; then
+    cp "${jdiag}" "${COMOUT}"/analysis
+  fi
+done
 
 print_info_msg "
 ========================================================================
