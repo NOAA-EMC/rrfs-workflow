@@ -40,6 +40,8 @@ fields_to_write:
 - snow_water
 - graupel
 - upward_air_velocity
+# Skip the jdiag files, which are costly to write and not used downstream
+write_obsdataout: false
 
 # Local Ensemble DA (LETKF)
 # -------------------------

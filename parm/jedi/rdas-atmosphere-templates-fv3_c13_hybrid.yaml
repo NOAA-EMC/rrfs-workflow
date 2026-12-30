@@ -36,6 +36,7 @@ gradient_norm_reduction: 1e-10
 distribution: RoundRobin
 empty_obs_space_action: create output
 write_into_existing_files: true
+write_obsdataout: true
 
 analysis_variables:
 - eastward_wind

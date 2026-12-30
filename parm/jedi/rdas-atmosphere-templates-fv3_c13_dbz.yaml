@@ -29,6 +29,7 @@ final_j_evaluation: true
 number_of_outer_loops: 2
 distribution: RoundRobin
 empty_obs_space_action: create output
+write_obsdataout: true
 
 analysis_variables:
 - eastward_wind

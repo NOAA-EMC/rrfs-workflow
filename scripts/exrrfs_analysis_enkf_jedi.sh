@@ -225,10 +225,6 @@ fi
 # Since JCB does not support OSDF yet, do a sed replacement to turn these on
 sed -i 's/^ *distribution:$/      use data frame container: true\
       redistribution:/' "${jedi_yaml}"
-
-# Turn off all jdiag (obsdataout) outputs -- writing these out is costly and
-# not currently used downstream. Revisit once a separate hofx task exists.
-sed -i '/^[[:space:]]*obsdataout:/,+6 s/^/#/' "${jedi_yaml}"
 #
 #-----------------------------------------------------------------------
 #
@@ -330,6 +326,13 @@ for imem in $(seq 1 "${NUM_ENS_MEMBERS}"); do
   cat ua2u_"${memcharv0}".log >> "${pgmout}"
 done
 export err; err_chk
+
+# Save the Jdiag files for diagnostic tools (only written with write_obsdataout: true)
+for jdiag in jdiag*; do
+  if [ -e "${jdiag}" ]; then
+    cp "${jdiag}" "${COMOUT}"/analysis
+  fi
+done
 
 print_info_msg "
 ========================================================================
