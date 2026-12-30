@@ -20,6 +20,56 @@ set -x
 # Unlike the other ex-scripts, neither this one nor its J-job sources workflow.conf, so DT_ATMOS
 # is not in the environment at all and the default below would silently win. Source it here.
 source "${FIXrrfs}"/workflow/"${WGF}"/workflow.conf
+
+# The retro definition keeps this manager even for shortened deterministic forecasts.
+# Match the forecast's per-cycle length and the post tasks retained in simplify.py.
+if [[ ${RETRO:-NO} == YES && ${WGF} == det ]]; then
+  last_hour=${FCST_LEN_HRS_CYCLES[10#${cyc}]:-}
+  suffix=""
+  max_hour=18
+  if (( 10#${cyc} % 6 == 0 )); then
+    suffix="_long"
+    max_hour=84
+  fi
+  if [[ ! $last_hour =~ ^[0-9]+$ ]] || (( 10#$last_hour < 1 || 10#$last_hour > max_hour )); then
+    echo "Invalid FCST_LEN_HRS_CYCLES for ${cyc}Z: ${last_hour}" >&2
+    exit 1
+  fi
+  last_hour=$((10#$last_hour))
+  pending=()
+  for ((h=0; h<=last_hour; h++)); do
+    printf -v hour '%03d' "$h"
+    if (( h > 0 )); then
+      pending+=("f${hour}-00-00")
+    elif [[ ${DT_ATMOS:-36} == 36 ]]; then
+      pending+=("f000-00-36")
+    fi
+    if [[ ${RUN_SUBHOURLY_POST:-TRUE} != FALSE ]] && (( h < last_hour && h < 18 )); then
+      pending+=("f${hour}-15-00" "f${hour}-30-00" "f${hour}-45-00")
+    fi
+  done
+
+  output=${umbrella_forecast_data_base}/output
+  idle=0
+  while (( ${#pending[@]} )); do
+    for index in "${!pending[@]}"; do
+      stamp=${pending[index]}
+      [[ -s "$output/log.atm.$stamp" ]] || continue
+      ecflow_client --event "release_det_post_${stamp//-/_}${suffix}" || exit 1
+      unset 'pending[index]'
+      idle=0
+    done
+    (( ${#pending[@]} )) || break
+    if (( idle >= SLEEP_TIME )); then
+      echo "No new FV3 output in $output for ${idle}s. Still waiting for ${pending[*]}" >&2
+      exit 1
+    fi
+    sleep "$SLEEP_INT"
+    idle=$((idle + SLEEP_INT))
+  done
+  exit 0
+fi
+
 first_subh=$( printf "%02d%02d" $(( ${DT_ATMOS:-36} / 60 )) $(( ${DT_ATMOS:-36} % 60 )) )
 
 # scan switches
