@@ -217,6 +217,8 @@ mesonet_use_list_stationPressure: true
 mesonet_gsd_sfcobs_uselist: gsd_sfcobs_uselist.txt
 mesonet_gsd_sfcobs_provider: gsd_sfcobs_provider.txt
 aircraft_reject_list: "@AIRCRAFT_REJECT_LIST@"
+rrfs_gsi_terrain_t: true
+rrfs_coastline_t: true
 max_pool_size: 4
 write_multiple_files: false
 
