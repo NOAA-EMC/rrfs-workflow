@@ -295,6 +295,9 @@ if __name__ == "__main__":
        (msonet_provider_accepts_allsprvs, msonet_provider_accepts_subproviders) = parse_gsd_sfcobs_provider(provider_path)
 
     jcb_config = parse_j2yaml(jcb_config, task_config)
+    # Match the offline extension guard in exrrfs_analysis_jedi.sh. Only
+    # extended ADPUPA files contain the pressure pair for the type 120 RH error.
+    jcb_config["use_sonde_endpoint_errors"] = os.environ.get("EXT_SONDE") == "TRUE"
     if grid_dimensions is not None:
         # Explicitly override the static fallback dimensions after template parsing.
         jcb_config.update(grid_dimensions)
