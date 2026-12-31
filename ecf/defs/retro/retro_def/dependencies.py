@@ -145,7 +145,13 @@ def add_archive_tasks(d):
     cycles = d.find("family", name=CYCLE_NAME.pattern)
     if not cycles:
         sys.exit("ERROR: no hourly cycle families found for archive task insertion")
-    for cyc in cycles:
+    # Require one existing cleanup trigger for each cycle before adding archive waits.
+    clean_tasks = [d.nodes.get(f"{cyc.path}/clean/jrrfs_clean") for cyc in cycles]
+    if any(task is None or d.trigger_line(task) is None for task in clean_tasks):
+        sys.exit("ERROR: expected one cleanup trigger for each hourly cycle")
+    for cyc, clean in zip(cycles, clean_tasks):
+        # Keep cycle files until the archive task has completed.
+        d.and_trigger(clean, "../archive/jrrfs_archive_retro == complete")
         ind = indent_of(d.lines[cyc.start]) + "  "
         d.insert_before(cyc.end - 1,
                         f"{ind}family archive",
@@ -153,4 +159,5 @@ def add_archive_tasks(d):
                         f"{ind}  task jrrfs_archive_retro",
                         f"{ind}endfamily")
     d.commit()
-    print(f"  archive: {len(cycles)} deterministic cycle task(s) added")
+    print(f"  archive: {len(cycles)} deterministic cycle task(s) added; "
+          f"{len(clean_tasks)} cleanup trigger(s) updated")

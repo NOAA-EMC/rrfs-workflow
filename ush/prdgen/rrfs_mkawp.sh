@@ -47,7 +47,7 @@ if echo "${runRRFS}" | grep -q -w "${fhr}"; then
   -new_grid_winds grid -new_grid_vectors "UGRD:VGRD:USTM:VSTM" \
   -new_grid_interpolation neighbor \
   -if ":(WEASD|APCP|NCPCP|ACPCP|SNOD):" -new_grid_interpolation budget -fi \
-  -new_grid "${grid_args}" "rrfs.t${cyc}z.${inputfile}.${gridspacing}.f${fhr}.na.grib2"
+  -new_grid "${grid_args[@]}" "rrfs.t${cyc}z.${inputfile}.${gridspacing}.f${fhr}.na.grib2"
 
   if [[ "${gridspacing}" == "3km" ]]; then
      cpreq "rrfs.t${cyc}z.${inputfile}.${gridspacing}.f${fhr}.na.grib2" "${COMOUT}/rrfs.t${cyc}z.${inputfile}_awipsubset.${gridspacing}.f${fhr}.na.grib2"

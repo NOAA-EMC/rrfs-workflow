@@ -113,18 +113,37 @@ if [[ ${copy_gfs_ctrl} = TRUE ]]; then
   fi
 fi
 
-# Retros (strip when merging to the nco branch): the forecast writes this hour's restart files one at
-# a time, and a retro rerun can start this job before any of them land, so the check below would
-# miss a restart that is seconds away. Wait for the whole set when this hour is due one.
-if [ "${RETRO:-NO}" = "YES" ] && [[ " ${RESTART_HRS:-} " == *" $((10#${fhr})) "* ]]; then
-  restart_source_files="phy_data.nc fv_tracer.res.tile1.nc fv_core.res.tile1.nc fv_diag.res.tile1.nc sfc_data.nc fv_srf_wnd.res.tile1.nc fv_core.res.nc coupler.res"
+restart_source_files="phy_data.nc fv_tracer.res.tile1.nc fv_core.res.tile1.nc fv_diag.res.tile1.nc sfc_data.nc fv_srf_wnd.res.tile1.nc fv_core.res.nc coupler.res"
+# FV3 writes log.atm after history output, then writes coupler.res after restart output.
+# Deterministic retro saves can start on the first signal. Require the second as well.
+det_retro=NO
+if [[ ${RETRO:-NO} == YES && ${WGF} == det && ${CYCLE_TYPE} == prod ]]; then
+  det_retro=YES
+fi
+if [[ $det_retro == YES || ( ${RETRO:-NO} == YES && " ${RESTART_HRS:-} " == *" $((10#${fhr})) "* ) ]]; then
   ic=0
-  while [ ${ic} -lt 60 ]; do
+  while true; do
     missing=""
     for restart_source_file in ${restart_source_files}; do
       [ -s "${shared_forecast_restart_data}/${restart_prefix}.${restart_source_file}" ] || missing="${missing} ${restart_source_file}"
     done
+    if [[ $det_retro == YES && -z $missing ]]; then
+      # The third record is the current model time, including at UTC date rollover.
+      if ! awk -v expected="${save_time}0000" '
+        NR == 3 && NF >= 6 { valid = (sprintf("%04d%02d%02d%02d%02d%02d", $1,$2,$3,$4,$5,$6) == expected) }
+        END { exit !valid }
+      ' "${shared_forecast_restart_data}/${restart_prefix}.coupler.res"; then
+        missing=" valid coupler.res for ${save_time}"
+      fi
+    fi
     [ -z "${missing}" ] && break
+    if (( ic >= 60 )); then
+      if [[ $det_retro == YES ]]; then
+        echo "Timed out waiting for ${restart_prefix} restart files:${missing}" >&2
+        exit 1
+      fi
+      break
+    fi
     print_info_msg "${VERBOSE}" "waiting for restart files:${missing}"
     ic=$((ic + 1))
     sleep 15
@@ -170,10 +189,18 @@ if [ -r "${shared_forecast_restart_data}/${restart_prefix}.coupler.res" ]; then
   #
   #-----------------------------------------------------------------------
   #
-  for restart_source_file in phy_data.nc fv_tracer.res.tile1.nc fv_core.res.tile1.nc fv_diag.res.tile1.nc sfc_data.nc fv_srf_wnd.res.tile1.nc fv_core.res.nc coupler.res; do
-    cpreq "${shared_forecast_restart_data}"/"${restart_prefix}".${restart_source_file} "${COMOUT}"/RESTART
+  for restart_source_file in ${restart_source_files}; do
+    if ! cpreq "${shared_forecast_restart_data}/${restart_prefix}.${restart_source_file}" "${COMOUT}/RESTART"; then
+      if [[ $det_retro == YES ]]; then
+        echo "Failed to copy ${restart_prefix}.${restart_source_file}" >&2
+        exit 1
+      fi
+    fi
   done
   echo " ${fhr} forecast from ${yyyymmdd}${hh} is ready " #> ${COMOUT}/RESTART/restart_done_f${fhr}
+elif [[ $det_retro == YES ]]; then
+  echo "Missing or unreadable ${restart_prefix}.coupler.res" >&2
+  exit 1
 else
   echo "This forecast hour does not need to save restart: ${yyyymmdd}${hh}f${fhr}"
 fi

@@ -1,4 +1,5 @@
 #!/bin/bash
+#RDHPCS_USER=Donald.E.Lippi
 #
 # Simple deterministic GSI retro on WCOSS2.
 #
@@ -29,6 +30,7 @@ MACHINE=${MACHINE:-WCOSS2}
 # require tens of TB per week; the default ptmp location has a purge policy.
 # Set DEBUG_RETRO=TRUE for a short 01z regression run; FALSE uses the full retro.
 DEBUG_RETRO=${DEBUG_RETRO:-FALSE}
+#DEBUG_RETRO=TRUE
 case ${DEBUG_RETRO} in
   TRUE)
     EXPT_ID=${EXPT_ID:-det_na3km_3dvar_gsi_simple_debug}
@@ -43,7 +45,7 @@ case ${DEBUG_RETRO} in
   FALSE) ;;
   *) echo "ERROR: DEBUG_RETRO must be TRUE or FALSE." >&2; return 1 2>/dev/null || exit 1 ;;
 esac
-EXPT_ID=${EXPT_ID:-det_na3km_3dvar_gsi_simple}
+EXPT_ID=${EXPT_ID:-det_na3km_3dvar_gsi_baseline002}
 RRFS_SUITE=${RRFS_SUITE:-${EXPT_ID}}
 PRODCLONE_SUITE=${PRODCLONE_SUITE:-${RRFS_SUITE}_prod_clone}
 
@@ -118,13 +120,13 @@ GSI_GRID_RATIO=${GSI_GRID_RATIO:-2.0}
 # Retro period and suite
 # ---------------------------------------------------------------------------------------------
 RETRO_START=${RETRO_START:-20240506}      # first retro day, and the day that cold starts
-RETRO_END=${RETRO_END:-20240512}          # last retro day
+RETRO_END=${RETRO_END:-20240509}          # last retro day
 # An optional final hour and analysis-only stop shorten a chain-layout retro.
-RETRO_END_HOUR=${RETRO_END_HOUR:-23}
+RETRO_END_HOUR=${RETRO_END_HOUR:-02}
 STOP_AFTER_ANALYSIS=${STOP_AFTER_ANALYSIS:-FALSE}
 # Cycles run at once; increasing beyond 2 could break satbias cycling
 # Chains run back to back below 13; 13 or more lets the next chain start alongside the current one
-CYCLE_THROTTLE=${CYCLE_THROTTLE:-1}
+CYCLE_THROTTLE=${CYCLE_THROTTLE:-2}
 
 # Which workflow groups to run. FALSE gives that group's families defstatus complete.
 # The ensemble forecast recenters on EnKF output; a disabled EnKF can use staged data instead.
@@ -151,7 +153,7 @@ DO_LONG_FORECAST=${DO_LONG_FORECAST:-TRUE}
 DO_SPINUP=${DO_SPINUP:-FALSE}
 DET_COLD_START_HRS=${DET_COLD_START_HRS:-"03 15"}
 EXTRN_MDL_ICS_OFFSET_HRS=${EXTRN_MDL_ICS_OFFSET_HRS:-3}
-GFS_FILE_FMT_ICS=${GFS_FILE_FMT_ICS:-}
+GFS_FILE_FMT_ICS=${GFS_FILE_FMT_ICS:-grib2}
 DO_SURFACE_CYCLE=${DO_SURFACE_CYCLE:-TRUE}
 # Forecast lengths in hours for hourly and 00, 06, 12, and 18z cycles. Three hours is the
 # minimum for warm starts from the previous three cycles.
@@ -163,6 +165,7 @@ RUN_UPDATE_BC=${RUN_UPDATE_BC:-FALSE}  # boundary update and soil adjustment (DO
 RUN_GSIDIAG=${RUN_GSIDIAG:-TRUE}  # offline GSI diagnostics (DO_GSIDIAG_OFFLINE)
 RUN_LIGHTNING=${RUN_LIGHTNING:-FALSE}  # GLM flash extent density and DA (DO_GLM_FED_DA)
 DO_RADDA=${DO_RADDA:-FALSE}  # satellite radiance DA
+#DO_RADDA=TRUE  # satellite radiance DA
 RUN_RADAR=${RUN_RADAR:-FALSE}  # radar DA
 # Match GSI observation selection to radar processing unless the experiment sets OB_TYPE directly.
 if [ -z "${OB_TYPE:-}" ]; then
@@ -208,10 +211,10 @@ DO_DACOLD=${DO_DACOLD:-FALSE}
 EXT_SONDE=${EXT_SONDE:-TRUE}
 # JEDI job size: nodes x tasks per node must match the template layout.
 # CONUS 13 km uses 14x14 (196 tasks); NA 3 km uses 40x40 (1600 tasks).
-NNODES_ANALYSIS_JEDI=${NNODES_ANALYSIS_JEDI:-16}
-PPN_ANALYSIS_JEDI=${PPN_ANALYSIS_JEDI:-100}
+NNODES_ANALYSIS_JEDI=${NNODES_ANALYSIS_JEDI:-25}
+PPN_ANALYSIS_JEDI=${PPN_ANALYSIS_JEDI:-64}
 TPP_ANALYSIS_JEDI=${TPP_ANALYSIS_JEDI:-1}
-WALLTIME_ANALYSIS_JEDI=${WALLTIME_ANALYSIS_JEDI:-00:50:00}
+WALLTIME_ANALYSIS_JEDI=${WALLTIME_ANALYSIS_JEDI:-02:00:00}
 # JEDI EnKF. DA_SYSTEM_ENKF picks which EnKF analysis runs, GSI or JEDI (GETKF), independent of
 # DA_SYSTEM_DET; the rest are read only when it is JEDI. setup_retro_links.sh writes them into
 # enkf/workflow.conf.
@@ -223,7 +226,7 @@ TPP_ANALYSIS_ENKF_JEDI=${TPP_ANALYSIS_ENKF_JEDI:-1}
 WALLTIME_ANALYSIS_ENKF_JEDI=${WALLTIME_ANALYSIS_ENKF_JEDI:-01:00:00}
 
 # YES keeps the working directories under stmp after jobs finish (sets KEEPDATA and KEEP_TMP)
-KEEPDATA=${KEEPDATA:-YES}
+KEEPDATA=NO #${KEEPDATA:-YES}
 
 # suite definition to copy, relative to ecf/defs
 BASE_DEF=${BASE_DEF:-nco_para/rrfs_nco_para.def}

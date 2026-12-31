@@ -217,7 +217,7 @@ OBS_INPUT::
    i_gsdsfc_uselist=1,
    i_lightpcp=1,
    i_sfct_gross=1,
-   !i_coastline=3,
+   i_coastline=3,
    i_gsdqc=2,
  /
  &CHEM

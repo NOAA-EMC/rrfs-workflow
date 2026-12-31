@@ -79,20 +79,17 @@ def skip_subhourly_posts(d, cfg):
 
 def skip_long_forecast(d, cfg):
     """The whole 84 h forecast chain (DO_LONG_FORECAST): the forecast, its restarts, and the post
-    and product generation that read its output. Every one of those task names ends in _long, or
-    in _long_<hour> for the restarts."""
+    and product generation that read its output. The manager has the same name at every hour."""
     if cfg.is_false("DO_LONG_FORECAST"):
-        skip_tasks(d, "long forecast (DO_LONG_FORECAST=FALSE)", names=[r"jrrfs_det_[a-z0-9_]*_long(_[0-9]+)?"])
+        skip_tasks(d, "long forecast (DO_LONG_FORECAST=FALSE)",
+                   names=[r"jrrfs_det_[a-z0-9_]*_long(_[0-9]+)?"],
+                   paths=[r"/(00|06|12|18)z/det/post/jrrfs_det_post_manager$"])
 
 
 def truncate_forecasts(d, fcst_len, fcst_len_long):
     """Shorter forecasts (FCST_LEN_HRS for the hourly cycles, FCST_LEN_HRS_LONG for 00, 06, 12
-    and 18z). setup_retro_links.sh puts the same two numbers in workflow.conf; here everything
-    past the end of the forecast comes out of the definition. That includes the post manager,
-    which scans a list of output files fixed at 0-84 (or 0-18) hours and err_exits 900 s after
-    the last one it finds: an aborted task would leave the cycle short of complete, which is what
-    the retro driver waits for before stepping to the next date. With the manager gone,
-    post_manager points the surviving post tasks at the forecast task instead of at its events."""
+    and 18z). The post manager reads the same lengths from workflow.conf and releases each
+    hour as FV3 writes it. Only tasks past the end of the forecast are skipped here."""
     if fcst_len == 18 and fcst_len_long == 84:
         return
     names = []
@@ -103,9 +100,19 @@ def truncate_forecasts(d, fcst_len, fcst_len_long):
         names.append(rf"jrrfs_det_(post|prdgen)_f{length:03d}_(15|30|45)_00{suffix}")
     # restart hours past the end of the long forecast; the hourly cycles save 1, 2 and 3, which
     # the minimum length in check_settings keeps
-    names += [f"jrrfs_det_save_restart_long_{h}" for h in (1, 2, 3, 6) if h > fcst_len_long]
-    names.append("jrrfs_det_post_manager")
+    names += [f"jrrfs_det_save_restart_long_{h}" for h in (1, 2, 3, 6, 12) if h > fcst_len_long]
     skip_tasks(d, f"past the end of the forecast ({fcst_len} h, {fcst_len_long} h at 00/06/12/18z)", names=names)
+
+    # Start the save alongside F001 post, even if the post job sits in the batch queue.
+    # The save script waits for FV3's separate restart completion marker. With RUN_POST
+    # disabled, keep the forecast-complete fallback installed by skip_simplified_steps.
+    for task in d.find("task", name=r"jrrfs_det_save_restart_(f1|long_1)"):
+        manager = d.nodes[f"{task.parent.parent.path}/post/jrrfs_det_post_manager"]
+        if "complete" in task.defstatus or "complete" in manager.defstatus:
+            continue
+        suffix = "_long" if task.name.endswith("_long_1") else ""
+        d.set_trigger(task, f"../post/{manager.name}:release_det_post_f001_00_00{suffix}")
+    d.commit()
 
 
 def trim_lbcs(d, fcst_len, fcst_len_long):
