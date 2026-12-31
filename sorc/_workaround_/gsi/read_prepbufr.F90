@@ -327,6 +327,9 @@ subroutine read_prepbufr(nread,ndata,nodata,infile,obstype,lunout,twindin,sis,&
   integer(i_kind) jj,start,next,ncount_ps,ncount_q,ncount_uv,ncount_t,ncount_pw
   integer(i_kind),dimension(5):: idate5
   integer(i_kind),dimension(255):: pqm,qqm,tqm,wqm,pmq
+  integer(i_kind) :: original_levs, isort
+  integer(i_kind),dimension(255) :: sonde_order, sonde_rank
+  logical :: sort_sonde_errors
   integer(i_kind),dimension(nconvtype)::ntxall
   integer(i_kind),dimension(nconvtype+1)::ntx
   integer(i_kind),allocatable,dimension(:):: nrep
@@ -1536,7 +1539,9 @@ subroutine read_prepbufr(nread,ndata,nodata,infile,obstype,lunout,twindin,sis,&
 
 ! raob level enhancement on temp and q obs
 !    (note: levs is increased by sonde_ext, and not same as original value read from prepbufr)
+           original_levs=levs
            if(ext_sonde .and. kx==120) call sonde_ext(obsdat,tpc,qcmark,obserr,drfdat,levs,kx,vtcd)
+           sort_sonde_errors=levs>original_levs .and. kx==120 .and. (tob .or. qob)
 
            nread=nread+levs
            aircraftobs = (kx==130) .or. (kx==131) .or. (kx>=133 .and. kx<140) .or. &
@@ -1814,6 +1819,22 @@ subroutine read_prepbufr(nread,ndata,nodata,infile,obstype,lunout,twindin,sis,&
                     dpres(kk)=presl(kk)-presl(kk+1)
                  end do
               endif
+           end if
+!          sonde_ext appends levels. Only errormod needs adjacent levels in
+!          pressure order. Keep the report, drift and output arrays in place.
+           if (sort_sonde_errors) then
+              do k=1,levs
+                 isort=k
+                 do while (isort>1)
+                    if (plevs(sonde_order(isort-1))>=plevs(k)) exit
+                    sonde_order(isort)=sonde_order(isort-1)
+                    isort=isort-1
+                 end do
+                 sonde_order(isort)=k
+              end do
+              do k=1,levs
+                 sonde_rank(sonde_order(k))=k
+              end do
            end if
            LOOP_K_LEVS: do k=1,levs
               if( zflag ==-1) then
@@ -2303,6 +2324,9 @@ subroutine read_prepbufr(nread,ndata,nodata,infile,obstype,lunout,twindin,sis,&
                  ppb=obsdat(1,k)
                  if (aircraftobs .and. aircraft_t_bc .and. acft_profl_file) then
                     call errormod_aircraft(pqm,tqm,levs,plevs,errout,k,presl,dpres,nsig,lim_qm,hdr3)
+                 else if (sort_sonde_errors) then
+                    call errormod(pqm(sonde_order(1:levs)),tqm(sonde_order(1:levs)),levs, &
+                         plevs(sonde_order(1:levs)),errout,sonde_rank(k),presl,dpres,nsig,lim_qm)
                  else
                     call errormod(pqm,tqm,levs,plevs,errout,k,presl,dpres,nsig,lim_qm)
                  end if
@@ -2498,6 +2522,9 @@ subroutine read_prepbufr(nread,ndata,nodata,infile,obstype,lunout,twindin,sis,&
                  qmaxerr=emerr
                  if (aircraftobs .and. aircraft_t_bc .and. acft_profl_file) then
                     call errormod_aircraft(pqm,qqm,levs,plevs,errout,k,presl,dpres,nsig,lim_qm,hdr3)
+                 else if (sort_sonde_errors) then
+                    call errormod(pqm(sonde_order(1:levs)),qqm(sonde_order(1:levs)),levs, &
+                         plevs(sonde_order(1:levs)),errout,sonde_rank(k),presl,dpres,nsig,lim_qm)
                  else
                     call errormod(pqm,qqm,levs,plevs,errout,k,presl,dpres,nsig,lim_qm)
                  end if
